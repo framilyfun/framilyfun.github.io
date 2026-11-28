@@ -174,7 +174,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{f
 const SUPA_URL='https://uclejspwudkdhlsllujr.supabase.co';
 const SUPA_KEY='sb_publishable_SnyfOMP5ghnpQ7-R2j9Jzg_DXjFu_BG';
 const SITE='https://framilyfun.github.io/';
-const BUILD='1128.1330';
+const BUILD='1128.1345';
 const ZELLE='954-376-0188', JARED='954-376-0188';
 const LANE='data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20430%201000%22%20preserveAspectRatio=%22none%22%3E%3Crect%20width=%22430%22%20height=%221000%22%20fill=%22%2315122B%22/%3E%3Cpath%20d=%22M0%201000%20L168%200%20L262%200%20L430%201000%20Z%22%20fill=%22%231F1A3D%22/%3E%3Cpath%20d=%22M55%201000%20L183%200%20M127%201000%20L199%200%20M215%201000%20L215%200%20M303%201000%20L231%200%20M375%201000%20L247%200%22%20stroke=%22%232A2350%22%20stroke-width=%221.2%22/%3E%3Cpath%20d=%22M168%200%20L0%201000%20M262%200%20L430%201000%22%20stroke=%22%23FF5A5F%22%20stroke-width=%221.4%22/%3E%3Cg%20fill=%22%23F6EBD9%22%3E%3Ccircle%20cx=%22193%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22237%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22204%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22226%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2246%22%20r=%225%22/%3E%3C/g%3E%3C/svg%3E';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -334,7 +334,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
  if(hraw.includes('?')){history.replaceState({},'',u.pathname+(u.search||'')+'#'+e)}
  if(l==='es'||l==='en'){ls('lang',l)}
  if(a!==null){S.admin=true}
- if(v||l||u.searchParams.get('e')||u.searchParams.get('via')||u.searchParams.get('me')){u.searchParams.delete('v');u.searchParams.delete('lang');u.searchParams.delete('e');u.searchParams.delete('via');u.searchParams.delete('me');history.replaceState({},'',u.pathname+(u.search||''))}
+ if(v||l||u.searchParams.get('e')||u.searchParams.get('via')||u.searchParams.get('src')){u.searchParams.delete('v');u.searchParams.delete('lang');u.searchParams.delete('e');u.searchParams.delete('via');u.searchParams.delete('src');history.replaceState({},'',u.pathname+(u.search||'')+(location.hash||''))}
  S.lang=ls('lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en');
  S.token=ls('token');
 })();
@@ -476,8 +476,9 @@ function resolveWho(r,typed){
   const a=$('#wpAdd',m); if(a) a.onclick=async()=>{ a.disabled=true; const kid=confirm(L.who_this_kid.replace('{name}',first)); const age=kid?(parseInt(prompt(L.who_this_age)||'')||null):null; const {data,error}=await sb.rpc('person_add_self',{p_token:f.token,p_name:typed,p_kind:kid?'kid':'adult',p_age:age}); if(error){toast('Hmm');a.disabled=false;return} if(data.family) Object.assign(f,data.family); ls('person_id',data.person.id); m.remove(); res(data.person); };
  });
 }
+function pinMe(code){ if(!code) return; try{ const u=new URL(location.href); if(u.searchParams.get('me')!==code){ u.searchParams.set('me',code); history.replaceState({},'',u.pathname+u.search+(location.hash||'')); } if(S._pinned!==code){ S._pinned=code; const m=document.querySelector('link[rel=manifest]'); if(m){ const man={name:'FRamily',short_name:'FRamily',description:'Our gatherings, RSVPs and wish lists — one place.',start_url:'/?me='+code+'&src=home',scope:'/',display:'standalone',orientation:'portrait',background_color:'#16301F',theme_color:'#16301F',icons:[{src:location.origin+'/img/icon-192.png',sizes:'192x192',type:'image/png'},{src:location.origin+'/img/icon-512.png',sizes:'512x512',type:'image/png'},{src:location.origin+'/img/icon-maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]}; m.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man)); } } }catch(e){} }
 function applyFamily(f){
- S.token=f.token; S.name=f.name||S.name; S.phone=f.phone; S.sms=!!f.sms_optin; S.lang=f.lang||S.lang; S.provisional=false; S.invites=f.invites||[]; S.hosts=f.hosts||[]; S.famId=f.id; S.familyTag=f.family_tag||null; S.anniversary=f.anniversary||null; S.calDR=!!f.cal_dr; S.calBC=!!f.cal_bc; { const pid=ls('person_id'); const pp=(f.people||[]); const me=pp.find(x=>x.id===pid)||pp.find(x=>x.primary)||pp[0]; if(me) S.person={id:me.id,name:me.name,primary:!!me.primary}; } S.hostsReal=f.hosts_real||f.hosts||[]; S.isAdmin=!!f.is_admin; S.canHost=!!f.can_host; S.people=f.people||[]; S.household=f.household||null;
+ S.token=f.token; S.meCode=f.me_code||S.meCode||null; pinMe(S.meCode); S.name=f.name||S.name; S.phone=f.phone; S.sms=!!f.sms_optin; S.lang=f.lang||S.lang; S.provisional=false; S.invites=f.invites||[]; S.hosts=f.hosts||[]; S.famId=f.id; S.familyTag=f.family_tag||null; S.anniversary=f.anniversary||null; S.calDR=!!f.cal_dr; S.calBC=!!f.cal_bc; { const pid=ls('person_id'); const pp=(f.people||[]); const me=pp.find(x=>x.id===pid)||pp.find(x=>x.primary)||pp[0]; if(me) S.person={id:me.id,name:me.name,primary:!!me.primary}; } S.hostsReal=f.hosts_real||f.hosts||[]; S.isAdmin=!!f.is_admin; S.canHost=!!f.can_host; S.people=f.people||[]; S.household=f.household||null;
  const srv={}; for(const r of (f.rsvps||[])) srv[r.event_id]={status:r.status,headcount:r.headcount,players:r.players,watchers:r.watchers,paid_claimed:r.paid_claimed,paid_confirmed:r.paid_confirmed,who:Array.isArray(r.who)?r.who:null};
  S.rs=Object.assign({},S.rs,srv); S.done=(f.rsvps||[]).length>0;
 }
