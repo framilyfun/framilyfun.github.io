@@ -94,7 +94,8 @@ a{color:inherit}
 #lang{position:fixed;top:calc(10px + var(--sat));right:10px;z-index:60;display:flex;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden;backdrop-filter:blur(6px)}
 #lang button{background:transparent;color:#fff;border:0;padding:6px 10px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;opacity:.6}
 #lang button.on{opacity:1;background:rgba(255,255,255,.2)}
-input.t,button.t,textarea.t{width:100%;font-family:inherit;font-size:16px;padding:12px;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);text-align:left;line-height:1.3;min-height:46px;cursor:pointer}
+input.t,button.t,textarea.ssel{-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;height:48px;min-height:48px;line-height:46px;padding:0 36px 0 14px;font-size:16px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2316301F' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+.t{width:100%;font-family:inherit;font-size:16px;padding:12px;border:1px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);text-align:left;line-height:1.3;min-height:46px;cursor:pointer}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;letter-spacing:2px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#fff;color:#111;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -174,7 +175,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{f
 const SUPA_URL='https://uclejspwudkdhlsllujr.supabase.co';
 const SUPA_KEY='sb_publishable_SnyfOMP5ghnpQ7-R2j9Jzg_DXjFu_BG';
 const SITE='https://framilyfun.github.io/';
-const BUILD='1129.1725';
+const BUILD='1129.1740';
 const ZELLE='954-376-0188', JARED='954-376-0188';
 const LANE='data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20430%201000%22%20preserveAspectRatio=%22none%22%3E%3Crect%20width=%22430%22%20height=%221000%22%20fill=%22%2315122B%22/%3E%3Cpath%20d=%22M0%201000%20L168%200%20L262%200%20L430%201000%20Z%22%20fill=%22%231F1A3D%22/%3E%3Cpath%20d=%22M55%201000%20L183%200%20M127%201000%20L199%200%20M215%201000%20L215%200%20M303%201000%20L231%200%20M375%201000%20L247%200%22%20stroke=%22%232A2350%22%20stroke-width=%221.2%22/%3E%3Cpath%20d=%22M168%200%20L0%201000%20M262%200%20L430%201000%22%20stroke=%22%23FF5A5F%22%20stroke-width=%221.4%22/%3E%3Cg%20fill=%22%23F6EBD9%22%3E%3Ccircle%20cx=%22193%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22237%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22204%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22226%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2246%22%20r=%225%22/%3E%3C/g%3E%3C/svg%3E';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -1772,7 +1773,7 @@ async function openSantaSheet(){
  const visible=()=>(data?data.people:[]).filter(p=>matches(p)&&(!q||(p.name+' '+p.household).toLowerCase().includes(q)));
  // picking a group + who auto-selects everyone who matches; names can then be ticked on/off one by one
  const autoPick=()=>{ sel.clear(); if(filt!=='all'||circ) (data?data.people:[]).filter(matches).forEach(p=>sel.add(p.id)); };
- const sl=(id,opts,val)=>`<select id="${id}" class="t" style="font-size:15px;padding:10px 12px;background:#fff;flex:1;min-width:0">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${l}</option>`).join('')}</select>`;
+ const sl=(id,opts,val)=>`<select id="${id}" class="t ssel" style="flex:1 1 0;min-width:0">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${l}</option>`).join('')}</select>`;
  const dtLabel=v=>{ if(!v) return L.ssx_dt; const d=new Date(v); return d.toLocaleDateString(S.lang==='es'?'es-US':'en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase(); };
  const paint=()=>{ const vis=visible();
   const prevList=$('#ssList',m), prevPanel=m.firstElementChild; const keepL=prevList?prevList.scrollTop:0, keepP=prevPanel?prevPanel.scrollTop:0;
@@ -1784,7 +1785,7 @@ async function openSantaSheet(){
 
    <div class="kicker" style="font-size:10px;opacity:.7;margin-top:6px">${L.ssx_h}</div>
    ${sl('ssxE',evOpts,xv)}
-   ${X.mode==='custom'?`<input class="t" id="ssxDT" type="datetime-local" value="${esc(X.dt)}" style="font-size:15px;padding:10px 12px;background:#fff"><input class="t" id="ssxV" placeholder="${L.ssx_venue}" value="${esc(X.venue)}" style="font-size:15px;padding:10px 12px"><input class="t" id="ssxA" placeholder="${L.ssx_addr}" value="${esc(X.addr)}" style="font-size:15px;padding:10px 12px"><div style="font-size:11px;opacity:.65;line-height:1.35;margin-top:-2px">${L.ssx_private}</div>`:''}
+   ${X.mode==='custom'?`<input class="t" id="ssxDT" type="datetime-local" value="${esc(X.dt)}" style="-webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;height:48px;line-height:46px;padding:0 14px;font-size:16px;border-radius:12px;background:#fff;text-align:left"><input class="t" id="ssxV" placeholder="${L.ssx_venue}" value="${esc(X.venue)}" style="font-size:15px;padding:10px 12px"><input class="t" id="ssxA" placeholder="${L.ssx_addr}" value="${esc(X.addr)}" style="font-size:15px;padding:10px 12px"><div style="font-size:11px;opacity:.65;line-height:1.35;margin-top:-2px">${L.ssx_private}</div>`:''}
 
    <div class="kicker" style="font-size:10px;opacity:.7;margin-top:6px">${L.ss_who_h}</div>
    <div style="display:flex;flex-direction:column;gap:6px">${sl('ssC',[['',L.ss_g_all],...(data?data.circles:[]).map(c=>[c,'⭕ '+esc(c)])],circ)}${sl('ssF',[['all',L.ss_f_all],['kids',L.aud_kids],['young',L.ss_f_young],['adults',L.aud_adults_short],['women',L.aud_women],['men',L.aud_men]],filt)}</div>
