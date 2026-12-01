@@ -176,7 +176,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{f
 const SUPA_URL='https://uclejspwudkdhlsllujr.supabase.co';
 const SUPA_KEY='sb_publishable_SnyfOMP5ghnpQ7-R2j9Jzg_DXjFu_BG';
 const SITE='https://framilyfun.github.io/';
-const BUILD='1201.0935';
+const BUILD='1201.0940';
 const ZELLE='954-376-0188', JARED='954-376-0188';
 const LANE='data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20430%201000%22%20preserveAspectRatio=%22none%22%3E%3Crect%20width=%22430%22%20height=%221000%22%20fill=%22%2315122B%22/%3E%3Cpath%20d=%22M0%201000%20L168%200%20L262%200%20L430%201000%20Z%22%20fill=%22%231F1A3D%22/%3E%3Cpath%20d=%22M55%201000%20L183%200%20M127%201000%20L199%200%20M215%201000%20L215%200%20M303%201000%20L231%200%20M375%201000%20L247%200%22%20stroke=%22%232A2350%22%20stroke-width=%221.2%22/%3E%3Cpath%20d=%22M168%200%20L0%201000%20M262%200%20L430%201000%22%20stroke=%22%23FF5A5F%22%20stroke-width=%221.4%22/%3E%3Cg%20fill=%22%23F6EBD9%22%3E%3Ccircle%20cx=%22193%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22237%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22204%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22226%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2246%22%20r=%225%22/%3E%3C/g%3E%3C/svg%3E';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -364,6 +364,8 @@ function famLabel(n){ n=(n||'').trim().replace(/\s+/g,' '); if(!n) return ''; if
  if(hasFam) return n;
  const parts=n.split(' '); if(parts.length<2){ if(/s$/i.test(n)&&n.length>3) return S.lang==='es'?`Los ${n}`:`The ${n}`; return S.lang==='es'?`hogar de ${n}`:`${n}'s household`; } const last=parts[parts.length-1];
  return S.lang==='es'?`familia ${last}`:`${last} family`; }
+/* list title: a household that never named itself shows the person's own name — never an invented "X family" */
+function frTitle(n){ const l=famLabel(n); const raw=(n||'').trim(); return (l!==raw&&(/ family$/.test(l)||/^familia /.test(l)))?raw:l; }
 function firstName(n){ return ((n||'').trim().split(/\s+/)[0])||''; }
 function famGreet(n){ const pf=firstName((S.person&&S.person.name)||n||''); if(pf) return S.lang==='es'?`Hola, ${pf} 👋`:`Hey, ${pf} 👋`; if(S.household){ const l=famLabel(S.household); return S.lang==='es'?`Hola, ${l} 👋`:`Hey, ${l.replace(/ family$/,' Family')} 👋`; } const f=firstName(n); if(!f) return ''; return S.lang==='es'?`Hola, ${f} 👋`:`Hey, ${f} 👋`; }
 
@@ -653,14 +655,14 @@ function renderFramily(){
  if(!S.token) return signInCard();
  const L=t(); const d=S.framily; const es=S.lang==='es';
  const circle0=(d?.circle||[]); const byTag={}; const circle=[]; circle0.forEach(c=>circle.push(c)); /* every household is its own row — relatives who moved out are separate households */
- const nmOf=c=>(c.grouped?c.name:famLabel(c.name)); circle.sort((a,b)=>nmOf(a).replace(/^(the|los|las)\s+/i,'').localeCompare(nmOf(b).replace(/^(the|los|las)\s+/i,''),undefined,{sensitivity:'base'}));
+ const nmOf=c=>(c.grouped?c.name:frTitle(c.name)); circle.sort((a,b)=>nmOf(a).replace(/^(the|los|las)\s+/i,'').localeCompare(nmOf(b).replace(/^(the|los|las)\s+/i,''),undefined,{sensitivity:'base'}));
  const liveHost=c=>(c.hosting||[]).filter(id=>{const e=S.events.find(x=>x.id===id); return e&&!isPastEv(e)});
  const firstNames=c=>(c.people||[]).map(p=>(p.name||'').split(' ')[0]).filter(Boolean);
  const evTitle=id=>{const e=S.events.find(x=>x.id===id); const nm=e?(es?e.name_es||e.name_en:e.name_en):id; return `${nm} · ${chipLabel(id).split(' ')[0]}`};
  const row=(c,i)=>{ const circ=(c.circles&&c.circles.length)?c.circles:(c.circle?[c.circle]:[]); const gift=(c.people||[]).some(p=>wishFor(c,p)); const hosts=liveHost(c);
   const names=c.grouped?c.members:(c.people||[]).map(p=>{const f=(p.name||'').split(' ')[0]; return f?f+(wishFor(c,p)?' 🎁':''):''}).filter(Boolean);
   const sub=[names.length?esc(names.join(', ')):'',c.nights?`${c.nights} ${L.fr_nights}`:''].filter(Boolean).join(' · ')||L.fr_same;
-  const title=c.grouped?c.name:famLabel(c.name); const one='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  const title=c.grouped?c.name:frTitle(c.name); const one='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
   return `<div class="r" data-hh="${i}" data-q="${esc((title+' '+(c.people||[]).map(p=>p.name||'').join(' ')+' '+(c.members||[]).join(' ')+' '+circ.join(' ')+' '+hosts.map(evTitle).join(' ')).toLowerCase())}" data-host="${hosts.length?1:0}" data-gift="${gift?1:0}" data-circ="${esc(circ.join('|'))}" style="cursor:pointer"><span style="min-width:0"><b>${esc(title)}</b>${hosts.length?' <span title="hosting">⭐</span>':''}${c.grouped&&gift?' 🎁':''}${hosts.length?`<div class="h2" style="${one};color:var(--gold)">⭐ ${L.fr_host_lbl} ${esc(hosts.map(evTitle).join(' · '))}</div>`:''}<div class="h2" style="${one}">${sub}</div>${circ.length?`<div class="h2" style="${one};opacity:.8">⭕ ${esc(circ.join(' · '))}</div>`:''}</span><span style="opacity:.5">›</span></div>`};
  const allCirc=[...new Set(circle.flatMap(c=>(c.circles&&c.circles.length)?c.circles:(c.circle?[c.circle]:[])))].sort();
  const rowsHtml=circle.map((c,i)=>row(c,i)).join('');
@@ -1492,7 +1494,7 @@ function openHousehold(c){ if(!c) return; const L=t(); const es=S.lang==='es';
  const evRow=id=>`<button data-hhgo="${id}" style="all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 0;border-top:1px solid rgba(0,0,0,.1);font-size:13px;cursor:pointer"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(evName(id))}</b> <span style="opacity:.6;font-size:11px">· ${esc(chipLabel(id).split(' ')[0])}</span></span><span style="opacity:.5">›</span></button>`;
  const initials=n=>(n||'').split(' ').map(x=>x[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
  m.innerHTML=`<div style="max-height:calc(100dvh - var(--sat,0px) - 28px);overflow:auto"><div class="handle"></div><button class="mclose" type="button" aria-label="Close" data-x>✕</button>
-  <h3 style="margin-right:40px">${esc(c.grouped?c.name:famLabel(c.name))}</h3>
+  <h3 style="margin-right:40px">${esc(c.grouped?c.name:frTitle(c.name))}</h3>
   ${(()=>{ const circ=(c.circles&&c.circles.length)?c.circles:(c.circle?[c.circle]:[]); return circ.length?`<div style="font-size:12.5px;opacity:.8">⭕ ${esc(circ.join(' · '))}</div>`:'' })()}
   <div class="kicker" style="margin-top:12px">${L.hh_people}</div>
   <div style="margin-top:6px">${people.length?people.map(p=>{ const w=wishFor(c,p); return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(0,0,0,.1);font-size:13px"><span style="width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#16301F;color:#F3E7D0;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${esc(initials(p.name))}</span><span style="flex:1;min-width:0"><b>${esc(p.name)}</b>${p.kid?` <span style="opacity:.6;font-size:11px">· ${L.hh_kid}</span>`:''}</span>${w?`<button data-hhwish="${w.id}|${esc(w.name)}" style="border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap">🎁 ${L.ss_list}${w.items?` · ${w.open}/${w.items}`:' ✨'}</button>`:''}</div>`}).join(''):`<div style="font-size:13px;opacity:.7">${esc(c.name)}</div>`}</div>
