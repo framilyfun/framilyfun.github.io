@@ -176,7 +176,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{f
 const SUPA_URL='https://uclejspwudkdhlsllujr.supabase.co';
 const SUPA_KEY='sb_publishable_SnyfOMP5ghnpQ7-R2j9Jzg_DXjFu_BG';
 const SITE='https://framilyfun.github.io/';
-const BUILD='1215.2255';
+const BUILD='1216.1354';
 const ZELLE='954-376-0188', JARED='954-376-0188';
 const LANE='data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20430%201000%22%20preserveAspectRatio=%22none%22%3E%3Crect%20width=%22430%22%20height=%221000%22%20fill=%22%2315122B%22/%3E%3Cpath%20d=%22M0%201000%20L168%200%20L262%200%20L430%201000%20Z%22%20fill=%22%231F1A3D%22/%3E%3Cpath%20d=%22M55%201000%20L183%200%20M127%201000%20L199%200%20M215%201000%20L215%200%20M303%201000%20L231%200%20M375%201000%20L247%200%22%20stroke=%22%232A2350%22%20stroke-width=%221.2%22/%3E%3Cpath%20d=%22M168%200%20L0%201000%20M262%200%20L430%201000%22%20stroke=%22%23FF5A5F%22%20stroke-width=%221.4%22/%3E%3Cg%20fill=%22%23F6EBD9%22%3E%3Ccircle%20cx=%22193%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22237%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22204%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22226%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2246%22%20r=%225%22/%3E%3C/g%3E%3C/svg%3E';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -1363,7 +1363,7 @@ function saveRsvp(id){
  clearTimeout(SV[id]); SV[id]=setTimeout(async()=>{
   const r=rs(id); if(!r.status)return;
   if(!S.token){ if(S.provisional) openClaim(id); return }
-  const {data:rsvpRes,error}=await sb.rpc('rsvp_set_v2',{p_token:S.token,p_event:id,p_status:r.status,p_headcount:r.headcount|0,p_players:r.players|0,p_watchers:r.watchers|0,p_paid_claimed:null});
+  const {data:rsvpRes,error}=await sb.rpc('rsvp_set_v2',{p_token:S.token,p_event:id,p_status:r.status,p_headcount:r.headcount|0,p_players:r.players|0,p_watchers:r.watchers|0,p_paid_claimed:null,p_person_id:(S.person&&S.person.id)||null});
   if(error){ const m=error.message||''; if(m.includes('drop_closed')){r.status='in';toast(t().drop_closed);rerenderEvent(id)} else if(m.includes('full')){r.status='maybe';toast(t().full);rerenderEvent(id)} else if(m.includes('closed')){r.status=null;toast(t().rsvp_closed.replace('{date}','').replace(' — ','').replace(' —','').trim());rerenderEvent(id)} else toast("Hmm, that didn't save. Try again."); return }
   toast(rsvpRes?.paid_drop ? t().fee_drop : t().saved_live); S.done=true; ensurePayPage(); updateBar(); sb.rpc('event_counts').then(({data})=>{ if(data){S.counts=data; const el=document.querySelector(`#ev-${id} .btns`); if(el) rerenderEvent(id);} }); if(r.status==='in'){ setTimeout(maybeOfferCal,2600); }
  },350);
@@ -1454,7 +1454,7 @@ function bindEvents(){ { const lh=$('#lockHost'); if(lh) lh.onclick=()=>openHost
  const my=$('#meYes'); if(my) my.onclick=()=>{S.confirmMe=false; render()};
  const mn=$('#meNo'); if(mn) mn.onclick=()=>{ls('token','');ls('draft','');S.token=null;S.invites=null;S.name='';S.phone='';S.confirmMe=false;S.provisional=false;render()};
  const cc=$('#calChip'); if(cc) cc.onclick=subscribeCal;
- const fsent=$('#fSent'); if(fsent) fsent.onchange=async()=>{const on=fsent.checked;for(const e of visibleEvents()){const r=rs(e.id);if(price(e.id)&&r.status==='in'){r.paid_claimed=on;await sb.rpc('rsvp_set_v2',{p_token:S.token,p_event:e.id,p_status:r.status,p_headcount:r.headcount|0,p_players:r.players|0,p_watchers:r.watchers|0,p_paid_claimed:on})}}toast(t().saved_live);updateBar()};
+ const fsent=$('#fSent'); if(fsent) fsent.onchange=async()=>{const on=fsent.checked;for(const e of visibleEvents()){const r=rs(e.id);if(price(e.id)&&r.status==='in'){r.paid_claimed=on;await sb.rpc('rsvp_set_v2',{p_token:S.token,p_event:e.id,p_status:r.status,p_headcount:r.headcount|0,p_players:r.players|0,p_watchers:r.watchers|0,p_paid_claimed:on,p_person_id:(S.person&&S.person.id)||null})}}toast(t().saved_live);updateBar()};
 }
 function rerenderEvent(id){
  const e=S.events.find(x=>x.id===id); const old=$('#ev-'+id); if(!old)return;
@@ -1475,12 +1475,13 @@ async function submitRsvp(){
  if(!Object.values(S.rs).some(r=>r.status)){toast(L.nothing);return}
  const btn=$('#sendBtn'); btn.disabled=true; btn.textContent='…';
  try{
-  const {data:fam,error}=await sb.rpc('family_start',{p_name:S.name,p_phone:digits,p_lang:S.lang,p_tier:'open',p_sms:S.sms});
+  const {data:fam,error}=await sb.rpc('family_start_v2',{p_name:S.name,p_phone:digits,p_lang:S.lang,p_tier:'open',p_sms:S.sms});
   if(error)throw error;
+  if(fam.active_person) ls('person_id', fam.active_person.id);
   applyFamily(fam); ls('token',S.token);
   const sent=$('#fSent')?.checked||false;
   for(const e of visibleEvents()){const r=rs(e.id); if(!r.status)continue;
-   const {error:er}=await sb.rpc('rsvp_set_v2',{p_token:S.token,p_event:e.id,p_status:r.status,p_headcount:r.headcount|0,p_players:r.players|0,p_watchers:r.watchers|0,p_paid_claimed:(sent&&evTotal(e.id)>0)?true:null});
+   const {error:er}=await sb.rpc('rsvp_set_v2',{p_token:S.token,p_event:e.id,p_status:r.status,p_headcount:r.headcount|0,p_players:r.players|0,p_watchers:r.watchers|0,p_paid_claimed:(sent&&evTotal(e.id)>0)?true:null,p_person_id:(S.person&&S.person.id)||null});
    if(er){ if((er.message||'').includes('full')){toast(L.full);r.status='maybe'} else if(!(er.message||'').includes('not_invited')) throw er; }
   }
   S.done=true; await loadFamily(); toast(L.saved); render(); goTo(pages().length-1);
@@ -1490,7 +1491,7 @@ async function submitRsvp(){
 async function loadFamily(){
  if(!S.token)return;
  let {data:f}=await sb.rpc('family_get',{p_token:S.token}); if(!f){ls('token','');S.token=null;S.invites=null;return}
- if(S.via){ try{ const r=await sb.rpc('family_start',{p_name:f.name,p_phone:f.phone,p_lang:f.lang,p_tier:'open',p_sms:null,p_via:S.via}); if(r.data){f=r.data; const evs=(S.viaInfo?.events||[]); if(!S.deep&&evs[0])S.deep=evs[0].id} }catch(e){} ls('via','');S.via=null;S.viaInfo=null }
+ if(S.via){ try{ const r=await sb.rpc('family_start_v2',{p_name:f.name,p_phone:f.phone,p_lang:f.lang,p_tier:'open',p_sms:null,p_via:S.via}); if(r.data){f=r.data; const evs=(S.viaInfo?.events||[]); if(!S.deep&&evs[0])S.deep=evs[0].id} }catch(e){} ls('via','');S.via=null;S.viaInfo=null }
  applyFamily(f); persistLocal();
  await loadBring(); for(const id of (S.hosts||[])) await loadHost(id); loadMergeOffer().then(()=>{ if(S.mergeOffer){ if(S.tab==='me') render(); setTimeout(()=>offerMerge(S.mergeOffer),900);} });
 }
