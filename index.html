@@ -189,7 +189,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{f
 const SUPA_URL='https://uclejspwudkdhlsllujr.supabase.co';
 const SUPA_KEY='sb_publishable_SnyfOMP5ghnpQ7-R2j9Jzg_DXjFu_BG';
 const SITE='https://framilyfun.github.io/';
-const BUILD='1216.1510';
+const BUILD='1216.1548';
 const ZELLE='954-376-0188', JARED='954-376-0188';
 const LANE='data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20430%201000%22%20preserveAspectRatio=%22none%22%3E%3Crect%20width=%22430%22%20height=%221000%22%20fill=%22%2315122B%22/%3E%3Cpath%20d=%22M0%201000%20L168%200%20L262%200%20L430%201000%20Z%22%20fill=%22%231F1A3D%22/%3E%3Cpath%20d=%22M55%201000%20L183%200%20M127%201000%20L199%200%20M215%201000%20L215%200%20M303%201000%20L231%200%20M375%201000%20L247%200%22%20stroke=%22%232A2350%22%20stroke-width=%221.2%22/%3E%3Cpath%20d=%22M168%200%20L0%201000%20M262%200%20L430%201000%22%20stroke=%22%23FF5A5F%22%20stroke-width=%221.4%22/%3E%3Cg%20fill=%22%23F6EBD9%22%3E%3Ccircle%20cx=%22193%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22237%22%20cy=%2214%22%20r=%225%22/%3E%3Ccircle%20cx=%22204%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22226%22%20cy=%2230%22%20r=%225%22/%3E%3Ccircle%20cx=%22215%22%20cy=%2246%22%20r=%225%22/%3E%3C/g%3E%3C/svg%3E';
 const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
@@ -1393,7 +1393,9 @@ function showRsvpConfirm(id,status){
  const L=t(); const wrap=document.createElement('div'); wrap.className='rsvp-confirm modal';
  let inner='';
  if(status==='in'){
-  inner=`<div class="rc-box"><div class="rc-h">${L.rsvp_in_h}</div><div class="rc-sub">${L.rsvp_in_sub}</div><div class="rc-btns"><button class="rc-yes" id="rcTF">${L.rsvp_tell_family}</button><button class="rc-no" id="rcClose">${L.rsvp_no||'Got it'}</button></div></div>`;
+  const grant=shareGrant(id);
+  const bfBtn=grant?`<button class="rc-mid" id="rcBF">${L.rsvp_invite_friend||'Bring a friend'}</button>`:'';
+  inner=`<div class="rc-box"><div class="rc-h">${L.rsvp_in_h}</div><div class="rc-sub">${L.rsvp_in_sub}</div><div class="rc-btns"><button class="rc-yes" id="rcTF">${L.rsvp_tell_family}</button>${bfBtn}<button class="rc-no" id="rcClose">${L.rsvp_no||'Got it'}</button></div></div>`;
  } else if(status==='maybe'){
   inner=`<div class="rc-box"><div class="rc-h">${L.rsvp_maybe_h}</div><div class="rc-sub">${L.rsvp_maybe_followup}</div><div class="rc-btns"><button class="rc-yes" id="rcFUYes">${L.rsvp_maybe_yes}</button><button class="rc-no" id="rcFUNo">${L.rsvp_maybe_no}</button></div></div>`;
  } else if(status==='out'){
@@ -1408,6 +1410,7 @@ function showRsvpConfirm(id,status){
  const cl=wrap.querySelector('#rcClose'); if(cl) cl.onclick=close;
  const tf=wrap.querySelector('#rcTF');
  if(tf) tf.onclick=async()=>{ close(); if(S.token) await sb.rpc('household_announce',{p_token:S.token,p_event:id}); toast(L.rsvp_tell_family+' ✓'); };
+ const bf=wrap.querySelector('#rcBF'); if(bf) bf.onclick=()=>{ close(); bringFriend(id); };
  const fuY=wrap.querySelector('#rcFUYes');
  if(fuY) fuY.onclick=async()=>{ close(); if(S.token) await sb.rpc('rsvp_schedule_maybe_followup',{p_token:S.token,p_event:id}); toast(L.rsvp_maybe_yes+' ✓'); };
  const fuN=wrap.querySelector('#rcFUNo'); if(fuN) fuN.onclick=close;
